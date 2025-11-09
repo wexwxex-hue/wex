@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WEX - Ваша кинотека</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background-color: #ffffff;
+            border-right: 1px solid #e0e0e0;
+            padding: 30px 20px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .nav-section {
+            margin-bottom: 25px;
+        }
+
+        .nav-section h3 {
+            color: #2c3e50;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #2c3e50;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .nav-item:hover {
+            background-color: #ecf0f1;
+        }
+
+        .nav-item.active {
+            background-color: #2c3e50;
+            color: white;
+        }
+
+        .collection-section {
+            margin-top: 20px;
+        }
+
+        .collection-section h3 {
+            color: #2c3e50;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #2c3e50;
+        }
+
+        .collection-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            margin-bottom: 6px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #34495e;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .collection-item:hover {
+            background-color: #ecf0f1;
+        }
+
+        .collection-item.active {
+            background-color: #2c3e50;
+            color: white;
+        }
+
+        .collection-count {
+            margin-left: auto;
+            color: #2c3e50;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .collection-item.active .collection-count {
+            color: white;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            background-color: #f8f9fa;
+        }
+
+        .search-main {
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 30px;
+        }
+
+        .search-main-input {
+            width: 100%;
+            padding: 14px 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            background-color: white;
+            transition: all 0.3s ease;
+        }
+
+        .search-main-input:focus {
+            outline: none;
+            border-color: #2c3e50;
+            box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        /* ОБНОВЛЕННЫЕ КАРТОЧКИ ФИЛЬМОВ */
+        .movie-card {
+            background: white;
+            border-radius: 12px;
+            padding: 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid #e0e0e0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 250px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding: 10px;
+            position: relative;
+        }
+
+        .menu-dots {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            color: #2c3e50;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.4rem;
+            font-weight: bold;
+            z-index: 10;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            border: 2px solid rgba(255,255,255,0.8);
+        }
+
+        .menu-dots:hover {
+            background: #2c3e50;
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .movie-poster::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* Облачко с рейтингом */
+        .rating-badge {
+            background: rgba(255, 255, 255, 0.9);
+            color: #2c3e50;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            z-index: 2;
+        }
+
+        /* Облачко со статусом */
+        .status-badge {
+            background: rgba(44, 62, 80, 0.9);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            z-index: 2;
+        }
+
+        /* ИСПРАВЛЕННЫЙ СТИЛЬ ДЛЯ ИНФОРМАЦИИ О ФИЛЬМЕ */
+        .movie-info {
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .movie-title-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 0;
+        }
+
+        .movie-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #2c3e50;
+            line-height: 1.3;
+        }
+
+        .movie-year {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+
+        .movie-age-rating {
+            font-size: 0.7rem;
+            color: #7f8c8d;
+            font-weight: 600;
+            background: #ecf0f1;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .movie-title-en {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            font-style: italic;
+            line-height: 1.2;
+            margin-bottom: 0;
+        }
+
+        .movie-details {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .detail {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .detail-label {
+            color: #7f8c8d;
+            font-size: 0.75rem;
+            font-weight: 500;
+            min-width: 60px;
+        }
+
+        .detail-value {
+            color: #34495e;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-align: right;
+            flex: 1;
+        }
+
+        .movie-genres {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .movie-genre {
+            display: inline-block;
+            background-color: #ecf0f1;
+            color: #2c3e50;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+/* ОБНОВЛЕННОЕ МОДАЛЬНОЕ ОКНО С ПОСТЕРОМ В ВЕРХНЕЙ ЧАСТИ */
+.action-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.action-modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 420px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    animation: modalAppear 0.3s ease;
+    position: relative;
+    z-index: 1001;
+    overflow: hidden;
+}
+
+.modal-header {
+    position: relative;
+    padding: 30px 25px 25px 25px;
+    background-size: cover;
+    background-position: center;
+    border-radius: 16px 16px 0 0;
+}
+
+.modal-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(44, 62, 80, 0.9) 0%, rgba(44, 62, 80, 0.7) 100%);
+    backdrop-filter: blur(10px);
+}
+
+.modal-header-content {
+    position: relative;
+    z-index: 2;
+}
+
+.modal-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 5px;
+    text-align: center;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.modal-subtitle {
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.9);
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+.close-modal {
+    background: rgba(255,255,255,0.95);
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #2c3e50;
+    padding: 5px;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    right: 15px;
+    top: 15px;
+    z-index: 3;
+    transition: all 0.3s ease;
+}
+
+.close-modal:hover {
+    background: #2c3e50;
+    color: white;
+    transform: scale(1.1);
+}
+
+.modal-body {
+    padding: 25px;
+}
+
+.action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border: 2px solid #ecf0f1;
+    border-radius: 10px;
+    background: white;
+    color: #2c3e50;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.action-btn:hover {
+    background: #f8f9fa;
+    border-color: #2c3e50;
+    transform: translateY(-2px);
+}
+
+.action-btn.active {
+    background: #2c3e50;
+    color: white;
+    border-color: #2c3e50;
+}
+
+.action-btn .btn-text {
+    flex: 1;
+    text-align: left;
+}
+
+.action-btn .btn-count {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-left: 10px;
+    opacity: 0.8;
+}
+
+.action-btn.active .btn-count {
+    color: white;
+    opacity: 1;
+}
+
+.rating-section {
+    padding: 20px 0 0;
+    border-top: 2px solid #ecf0f1;
+}
+
+.rating-title {
+    text-align: center;
+    margin-bottom: 15px;
+    color: #7f8c8d;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.rating-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.rating-stars {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 8px;
+    justify-content: center;
+    align-items: center;
+}
+
+.star-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+}
+
+.star {
+    font-size: 1.3rem;
+    cursor: pointer;
+    color: #bdc3c7;
+    transition: all 0.2s ease;
+    padding: 2px;
+}
+
+.star:hover,
+.star.active {
+    color: #f39c12;
+    transform: scale(1.2);
+}
+
+.star-number {
+    font-size: 0.65rem;
+    color: #7f8c8d;
+    font-weight: 500;
+}
+
+.rating-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.clear-rating {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.clear-rating:hover {
+    background: #c0392b;
+    transform: translateY(-1px);
+}
+
+.current-rating {
+    font-size: 0.9rem;
+    color: #2c3e50;
+    font-weight: 600;
+}
+
+        /* СТИЛИ ДЛЯ СТРАНИЦЫ ФИЛЬМА */
+        .back-button {
+            background: #2c3e50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-weight: 500;
+            transition: background 0.2s ease;
+        }
+
+        .back-button:hover {
+            background: #34495e;
+        }
+
+        .movie-detail-header {
+            display: flex;
+            gap: 40px;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 1000px;
+            margin: 0 auto;
+            align-items: flex-start;
+        }
+
+        .movie-detail-poster {
+            width: 300px;
+            height: 450px;
+            border-radius: 16px;
+            background-size: cover;
+            background-position: center;
+            flex-shrink: 0;
+            border: 2px solid #e0e0e0;
+        }
+
+        .movie-detail-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .title-section {
+            margin-bottom: 0;
+        }
+
+        .movie-detail-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        .movie-year-title {
+            color: #7f8c8d;
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+
+        .title-en-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: -5px 0 5px 0;
+        }
+
+        .movie-detail-title-en {
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            font-style: italic;
+            margin: 0;
+        }
+
+        .age-rating-badge {
+            color: #7f8c8d;
+            font-weight: 400;
+            font-size: 1rem;
+        }
+
+        .description-section h3,
+        .director-section h3,
+        .cast-section h3 {
+            color: #2c3e50 !important;
+            margin-bottom: 8px !important;
+            font-size: 1.1rem !important;
+            font-weight: 700 !important;
+            margin: 12px 0;
+        }
+
+        .basic-info-grid {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 8px;
+            margin: 10px 0 !important;
+        }
+
+        .info-item {
+            display: flex !important;
+            gap: 8px !important;
+        }
+
+        .info-label {
+            color: #2c3e50 !important;
+            font-weight: 700 !important;
+            min-width: 80px !important;
+            margin: 0;
+        }
+
+        .info-value {
+            color: #5a6c7d !important;
+            font-weight: 500 !important;
+        }
+
+        .director-card {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.1rem;
+            padding: 2px 0;
+            margin: 0;
+        }
+
+        .cast-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .cast-item {
+            font-weight: 500;
+            color: #2c3e50;
+            font-size: 0.95rem;
+            padding: 1px 0;
+            line-height: 1.2;
+            margin: 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+            
+            .movies-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 20px;
+            }
+            
+            .movie-detail-header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .movie-detail-poster {
+                width: 100%;
+                max-width: 300px;
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- ЛЕВАЯ ПАНЕЛЬ -->
+        <aside class="sidebar">
+            <div class="logo">WEX</div>
+            
+            <nav class="nav-section">
+                <h3>Навигация</h3>
+                <div class="nav-item active" data-page="home">Главная</div>
+                <div class="nav-item" data-page="trends">Тренды</div>
+                <div class="nav-item" data-page="all-movies">Все фильмы</div>
+            </nav>
+
+            <div class="collection-section">
+                <h3>Моя коллекция</h3>
+                <div class="collection-item active" data-page="watched">
+                    Просмотрено
+                    <span class="collection-count" id="watched-count">0</span>
+                </div>
+                <div class="collection-item" data-page="watch-later">
+                    Смотреть позже
+                    <span class="collection-count" id="watch-later-count">0</span>
+                </div>
+                <div class="collection-item" data-page="favorites">
+                    Любимое
+                    <span class="collection-count" id="favorites-count">0</span>
+                </div>
+                <div class="collection-item" data-page="persons">
+                    Персоны
+                    <span class="collection-count" id="persons-count">0</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ОСНОВНОЙ КОНТЕНТ -->
+        <main class="main-content">
+            <div class="search-main">
+                <input type="text" class="search-main-input" placeholder="Поиск фильмов, сериалов..." id="searchInput">
+            </div>
+
+            <!-- СТРАНИЦА: ГЛАВНАЯ -->
+            <div class="page-content active" id="home-page">
+                <h1 class="section-title">Рекомендации для вас</h1>
+                <div class="movies-grid" id="recommendations-grid">
+                    <!-- Сюда будут загружаться рекомендации -->
+                </div>
+            </div>
+
+            <!-- СТРАНИЦА: ТРЕНДЫ -->
+            <div class="page-content" id="trends-page">
+                <h1 class="section-title">Сейчас в трендах</h1>
+                <div class="movies-grid" id="trends-grid">
+                    <!-- Сюда будут загружаться тренды -->
+                </div>
+            </div>
+
+            <!-- СТРАНИЦА: ВСЕ ФИЛЬМЫ -->
+            <div class="page-content" id="all-movies-page">
+                <h1 class="section-title">Все фильмы</h1>
+                <div class="movies-grid" id="all-movies-grid">
+                    <!-- Сюда будет загружаться вся база -->
+                </div>
+            </div>
+
+            <!-- Остальные страницы коллекций -->
+            <div class="page-content" id="watched-page">
+                <h1 class="section-title">Просмотрено</h1>
+                <p>Фильмы и сериалы, которые вы уже посмотрели</p>
+                <div class="movies-grid" id="watched-grid"></div>
+            </div>
+
+            <div class="page-content" id="watch-later-page">
+                <h1 class="section-title">Смотреть позже</h1>
+                <p>То, что вы планируете посмотреть</p>
+                <div class="movies-grid" id="watch-later-grid"></div>
+            </div>
+
+            <div class="page-content" id="favorites-page">
+                <h1 class="section-title">Любимое</h1>
+                <p>Ваши самые любимые фильмы и сериалы</p>
+                <div class="movies-grid" id="favorites-grid"></div>
+            </div>
+
+            <div class="page-content" id="persons-page">
+                <h1 class="section-title">Персоны</h1>
+                <p>Актеры, режиссеры и другие персоны</p>
+                <div class="movies-grid" id="persons-grid"></div>
+            </div>
+
+            <!-- СТРАНИЦА: ДЕТАЛИ ФИЛЬМА -->
+            <div class="page-content" id="movie-detail-page">
+                <button class="back-button" onclick="goBack()">← Назад</button>
+                
+                <div class="movie-detail-header">
+                    <div class="movie-detail-poster" id="detailPoster"></div>
+                    
+                    <div class="movie-detail-info">
+                        <!-- 1. РУССКОЕ НАЗВАНИЕ + ГОД -->
+                        <div class="title-section">
+                            <h1 class="movie-detail-title" id="detailTitle">Крик<span class="movie-year-title"> (1996)</span></h1>
+                        </div>
+
+                        <!-- 2. АНГЛИЙСКОЕ НАЗВАНИЕ + ВОЗРАСТ -->
+                        <div class="title-en-section">
+                            <div class="movie-detail-title-en" id="detailTitleEn">Scream</div>
+                            <span class="age-rating-badge" id="detailAgeRating">18+</span>
+                        </div>
+                        
+                        <!-- 3. ЖАНРЫ -->
+                        <div class="movie-genres" id="detailGenres"></div>
+                        
+                        <!-- 4. ОПИСАНИЕ -->
+                        <div class="description-section">
+                            <h3>Описание</h3>
+                            <p class="description-text" id="detailDescription">Описание фильма появится здесь.</p>
+                        </div>
+                        
+                        <!-- 5. ОСНОВНАЯ ИНФОРМАЦИЯ -->
+                        <div class="basic-info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Страна</span>
+                                <span class="info-value" id="detailCountry">США</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Длительность</span>
+                                <span class="info-value" id="detailDuration">2ч 30м</span>
+                            </div>
+                        </div>
+                        
+                        <!-- 6. РЕЖИССЕР -->
+                        <div class="director-section">
+                            <h3>Режиссер</h3>
+                            <div class="director-card" id="detailDirector">-</div>
+                        </div>
+                        
+                        <!-- 7. АКТЕРЫ -->
+                        <div class="cast-section">
+                            <h3>В главных ролях</h3>
+                            <div class="cast-list" id="detailCast"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ОБНОВЛЕННОЕ МОДАЛЬНОЕ ОКНО ДЕЙСТВИЙ -->
+    <div class="action-modal" id="actionModal">
+        <div class="modal-background" id="modalBackground"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalMovieTitle">Крик</h3>
+                <div class="modal-subtitle" id="modalMovieSubtitle">Scream (1996)</div>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="action-btn" data-action="watched">
+                    <span class="btn-text">Добавить в "Просмотрено"</span>
+                    <span class="btn-count" id="modal-watched-count">0</span>
+                </button>
+                <button class="action-btn" data-action="watch-later">
+                    <span class="btn-text">Добавить в "Смотреть позже"</span>
+                    <span class="btn-count" id="modal-watch-later-count">0</span>
+                </button>
+                
+                <button class="action-btn" data-action="favorites">
+                    <span class="btn-text">Добавить в "Любимое"</span>
+                    <span class="btn-count" id="modal-favorites-count">0</span>
+                </button>
+                
+                <button class="action-btn" data-action="persons">
+                    <span class="btn-text">Добавить в "Персоны"</span>
+                    <span class="btn-count" id="modal-persons-count">0</span>
+                </button>
+                
+                <div class="rating-section">
+                    <div class="rating-title">Оценить фильм</div>
+                    <div class="rating-controls">
+                        <div class="rating-stars">
+                            <div class="star-container">
+                                <span class="star" data-rating="1">⭐</span>
+                                <span class="star-number">1</span>
+                            </div>
+                            <div class="star-container">
+                                <span class="star" data-rating="2">⭐</span>
+                                <span class="star-number">2</span>
+                            </div>
+                            <div class="star-container">
+                                <span class="star" data-rating="3">⭐</span>
+                                <span class="star-number">3</span>
+                            </div>
+                            <div class="star-container">
+                                <span class="star" data-rating="4">⭐</span>
+                                <span class="star-number">4</span>
+                            </div>
+                            <div class="star-container">
+                                <span class="star" data-rating="5">⭐</span>
+                                <span class="star-number">5</span>
+                            </div>
+                            <div class="star-container">
+                                <span class="star" data-rating="6">⭐</span>
+                                <span class="star-number">6</span>
+                            </div>
+                            <div class="star-container">
+                                <span class="star" data-rating="7">⭐</span>
+                                <span class="star-number">7</span>
+                            </div>
+                            <div class="star-container">
+                                <span class="star" data-rating="8">⭐</span>
+                                <span class="star-number">8</span>
+                            </div>
+                            <div class="star-container">
+                                <span class="star" data-rating="9">⭐</span>
+                                <span class="star-number">9</span>
+                            </div>
+                            <div class="star-container">
+                                <span class="star" data-rating="10">⭐</span>
+                                <span class="star-number">10</span>
+                            </div>
+                        </div>
+                        <div class="rating-actions">
+                            <button class="clear-rating" id="clearRating">Удалить оценку</button>
+                            <span class="current-rating" id="currentRating">Еще не оценен</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const KINOPOISK_API_KEY = '4072BNS-RFYM33Q-NBB3B30-0K866JQ';
+    
+    // CORS прокси - обходит блокировку
+    const CORS_PROXY = 'https://cors-anywhere.herokuapp.com/';
+    const KINOPOISK_BASE_URL = 'https://api.kinopoisk.dev/v1.4';
+
+    let currentMovieId = null;
+    let userCollections = {
+        watched: [], 'watch-later': [], favorites: [], persons: []
+    };
+    let userRatings = {};
+    let navigationHistory = ['home'];
+    let useLocalData = false;
+
+    // ФУНКЦИЯ ПОИСКА ЧЕРЕЗ CORS ПРОКСИ
+    async function searchMoviesFromAPI(query, page = 1, limit = 20) {
+        try {
+            console.log('🔍 Searching for:', query);
+            
+            const response = await fetch(
+                `${CORS_PROXY}${KINOPOISK_BASE_URL}/movie?page=${page}&limit=${limit}&query=${encodeURIComponent(query)}`,
+                {
+                    headers: {
+                        'X-API-KEY': KINOPOISK_API_KEY,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                }
+            );
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            console.log('✅ Search results:', data);
+            return data;
+        } catch (error) {
+            console.error('❌ Error searching movies:', error);
+            // Если прокси не работает, пробуем прямой запрос
+            return await searchMoviesDirect(query, page, limit);
+        }
+    }
+
+    // Прямой запрос (на случай если прокси сработает)
+    async function searchMoviesDirect(query, page = 1, limit = 20) {
+        try {
+            const response = await fetch(
+                `${KINOPOISK_BASE_URL}/movie?page=${page}&limit=${limit}&query=${encodeURIComponent(query)}`,
+                {
+                    headers: {
+                        'X-API-KEY': KINOPOISK_API_KEY
+                    },
+                    mode: 'cors'
+                }
+            );
+            
+            if (!response.ok) throw new Error('Direct request failed');
+            return await response.json();
+        } catch (error) {
+            console.error('Direct request failed:', error);
+            return { docs: [], total: 0 };
+        }
+    }
+
+    // Функция для получения популярных фильмов
+    async function getPopularMovies(page = 1, limit = 20) {
+        try {
+            const response = await fetch(
+                `${CORS_PROXY}${KINOPOISK_BASE_URL}/movie?page=${page}&limit=${limit}&sortField=votes.kp&sortType=-1`,
+                {
+                    headers: {
+                        'X-API-KEY': KINOPOISK_API_KEY,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                }
+            );
+            
+            if (!response.ok) throw new Error('API error');
+            return await response.json();
+        } catch (error) {
+            console.error('Error fetching popular movies:', error);
+            return { docs: [], total: 0 };
+        }
+    }
+
+    // Функция для преобразования данных
+    function transformMovieData(apiMovie) {
+        if (!apiMovie) return null;
+        
+        return {
+            id: apiMovie.id,
+            title: apiMovie.name || apiMovie.alternativeName || 'Без названия',
+            titleEn: apiMovie.alternativeName || apiMovie.enName || '',
+            year: apiMovie.year || 'Неизвестно',
+            country: apiMovie.countries?.[0]?.name || 'Неизвестно',
+            duration: apiMovie.movieLength ? `${Math.floor(apiMovie.movieLength / 60)}ч ${apiMovie.movieLength % 60}м` : null,
+            seasons: apiMovie.isSeries ? (apiMovie.seriesLength || 1) : null,
+            genres: apiMovie.genres?.map(g => g.name) || ['Неизвестно'],
+            ageRating: apiMovie.ageRating ? `${apiMovie.ageRating}+` : '0+',
+            type: apiMovie.isSeries ? 'series' : 'movie',
+            poster: apiMovie.poster?.url || apiMovie.poster?.previewUrl || 'https://via.placeholder.com/300x450/2c3e50/ffffff?text=No+Poster',
+            director: getDirector(apiMovie.persons),
+            description: apiMovie.description || apiMovie.shortDescription || 'Описание отсутствует',
+            cast: getCast(apiMovie.persons),
+            rating: apiMovie.rating?.kp || null
+        };
+    }
+
+    function getDirector(persons) {
+        if (!persons) return 'Неизвестно';
+        const director = persons.find(p => 
+            p.profession === 'режиссеры' || p.enProfession === 'director'
+        );
+        return director?.name || 'Неизвестно';
+    }
+
+    function getCast(persons) {
+        if (!persons) return ['Неизвестно'];
+        const actors = persons.filter(p => 
+            p.profession === 'актеры' || p.enProfession === 'actor'
+        ).slice(0, 3);
+        return actors.map(a => a.name || 'Неизвестно');
+    }
+
+    // ОСТАЛЬНЫЕ ФУНКЦИИ БЕЗ ИЗМЕНЕНИЙ...
+    function showLoadingState(show, gridId = 'all-movies-grid') {
+        const grid = document.getElementById(gridId);
+        if (show) {
+            grid.innerHTML = `
+                <div style="text-align: center; padding: 40px; color: #666; grid-column: 1 / -1;">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">⏳</div>
+                    Загружаем данные из Кинопоиска...
+                </div>
+            `;
+        }
+    }
+
+    function showNotification(message, type = 'info') {
+        const oldNotification = document.querySelector('.api-notification');
+        if (oldNotification) oldNotification.remove();
+
+        const notification = document.createElement('div');
+        notification.className = 'api-notification';
+        notification.style.cssText = `
+            position: fixed; top: 20px; right: 20px; padding: 12px 20px;
+            background: ${type === 'warning' ? '#f39c12' : '#2c3e50'};
+            color: white; border-radius: 8px; z-index: 10000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2); font-weight: 500;
+        `;
+        notification.textContent = message;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => notification.remove(), 3000);
+    }
+
+    function getMovieStatus(movieId) {
+        if (userCollections.favorites.includes(movieId)) return 'Любимое';
+        if (userCollections.watched.includes(movieId)) return 'Просмотрено';
+        if (userCollections['watch-later'].includes(movieId)) return 'Буду смотреть';
+        return null;
+    }
+
+    function getMovieRating(movieId) {
+        return userRatings[movieId] || null;
+    }
+
+    // Функция для открытия страницы фильма (теперь с загрузкой из API)
+    async function openMoviePage(movieId) {
+        showNotification('Загружаем информацию о фильме...', 'info');
+        
+        try {
+            // Загружаем детальную информацию из API
+            const response = await fetch(
+                `${CORS_PROXY}${KINOPOISK_BASE_URL}/movie/${movieId}`,
+                {
+                    headers: {
+                        'X-API-KEY': KINOPOISK_API_KEY,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                }
+            );
+            
+            if (response.ok) {
+                const movieData = await response.json();
+                displayMovieDetails(movieData);
+            } else {
+                throw new Error('Failed to load movie details');
+            }
+        } catch (error) {
+            console.error('Error loading movie details:', error);
+            showNotification('Не удалось загрузить детали фильма', 'warning');
+        }
+    }
+
+    function displayMovieDetails(movie) {
+        const transformed = transformMovieData(movie);
+        
+        document.getElementById('detailTitle').innerHTML = `${transformed.title}<span class="movie-year-title"> (${transformed.year})</span>`;
+        document.getElementById('detailTitleEn').textContent = transformed.titleEn;
+        document.getElementById('detailCountry').textContent = transformed.country;
+        document.getElementById('detailDuration').textContent = transformed.duration || (transformed.seasons ? transformed.seasons + ' сезонов' : 'Неизвестно');
+        document.getElementById('detailAgeRating').textContent = transformed.ageRating;
+        document.getElementById('detailDirector').textContent = transformed.director;
+        document.getElementById('detailDescription').textContent = transformed.description;
+
+        const genresElement = document.getElementById('detailGenres');
+        genresElement.innerHTML = transformed.genres.map(genre => 
+            `<div class="movie-genre">${genre}</div>`
+        ).join('');
+
+        const castElement = document.getElementById('detailCast');
+        castElement.innerHTML = transformed.cast.map(actor => 
+            `<div class="cast-item">${actor}</div>`
+        ).join('');
+
+        const posterElement = document.getElementById('detailPoster');
+        if (posterElement && transformed.poster) {
+            posterElement.style.backgroundImage = `url('${transformed.poster}')`;
+        }
+
+        switchPage('movie-detail');
+    }
+
+    function createMovieCard(movie) {
+        const hasDuration = movie.duration;
+        const hasSeasons = movie.seasons;
+        const status = getMovieStatus(movie.id);
+        const rating = getMovieRating(movie.id);
+        
+        return `
+            <div class="movie-card" data-movie-id="${movie.id}" onclick="openMoviePage(${movie.id})">
+                <div class="movie-poster" style="background-image: url('${movie.poster}')">
+                    <div class="menu-dots" onclick="event.stopPropagation(); openActionModal(${movie.id}, '${movie.title.replace(/'/g, "\\'")}', '${movie.titleEn.replace(/'/g, "\\'")}')">
+                        ⋮
+                    </div>
+                    
+                    ${rating ? `<div class="rating-badge">⭐️ ${rating}</div>` : ''}
+                    ${status ? `<div class="status-badge">${status}</div>` : ''}
+                </div>
+                <div class="movie-info">
+                   <div class="movie-title-container">
+                        <h3 class="movie-title">${movie.title}</h3>
+                        <span class="movie-year">(${movie.year})</span>
+                        <span class="movie-age-rating">${movie.ageRating}</span>
+                    </div>
+                    <div class="movie-title-en">${movie.titleEn}</div>
+                    <div class="movie-details">
+                        <div class="detail">
+                            <span class="detail-label">Страна:</span>
+                            <span class="detail-value">${movie.country}</span>
+                        </div>
+                        <div class="detail">
+                            <span class="detail-label">${hasDuration ? 'Время:' : hasSeasons ? 'Сезоны:' : 'Тип:'}</span>
+                            <span class="detail-value">${hasDuration ? movie.duration : hasSeasons ? movie.seasons : movie.type === 'series' ? 'Сериал' : 'Фильм'}</span>
+                        </div>
+                    </div>
+                    <div class="movie-genres">
+                        ${movie.genres.map(genre => `<div class="movie-genre">${genre}</div>`).join('')}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function loadMoviesToGrid(movies, gridId) {
+        const grid = document.getElementById(gridId);
+        
+        if (!movies || movies.length === 0) {
+            grid.innerHTML = '<div style="text-align: center; padding: 40px; color: #666; grid-column: 1 / -1;">Ничего не найдено</div>';
+            return;
+        }
+        
+        const validMovies = movies.filter(movie => movie !== null);
+        grid.innerHTML = validMovies.map(movie => createMovieCard(movie)).join('');
+    }
+
+    // ОБНОВЛЕННАЯ ИНИЦИАЛИЗАЦИЯ С API
+    async function initializeHomePage() {
+        showLoadingState(true, 'recommendations-grid');
+        
+        try {
+            const popularMovies = await getPopularMovies(1, 8);
+            if (popularMovies.docs && popularMovies.docs.length > 0) {
+                const recommendations = popularMovies.docs.map(transformMovieData).filter(movie => movie !== null);
+                loadMoviesToGrid(recommendations, 'recommendations-grid');
+                showNotification('Загружены актуальные фильмы с Кинопоиска!', 'info');
+            } else {
+                throw new Error('No data from API');
+            }
+        } catch (error) {
+            console.error('Error loading from API:', error);
+            useLocalData = true;
+            showNotification('Ошибка загрузки. Используем локальные данные', 'warning');
+            // Можно добавить fallback на локальные данные
+        }
+        
+        showLoadingState(false, 'recommendations-grid');
+    }
+
+    async function initializeAllMoviesPage() {
+        showLoadingState(true, 'all-movies-grid');
+        
+        try {
+            const popularMovies = await getPopularMovies(1, 20);
+            if (popularMovies.docs && popularMovies.docs.length > 0) {
+                const allMovies = popularMovies.docs.map(transformMovieData).filter(movie => movie !== null);
+                loadMoviesToGrid(allMovies, 'all-movies-grid');
+            } else {
+                throw new Error('No data from API');
+            }
+        } catch (error) {
+            console.error('Error loading all movies:', error);
+            showNotification('Ошибка загрузки', 'warning');
+        }
+        
+        showLoadingState(false, 'all-movies-grid');
+    }
+
+    async function initializeTrendsPage() {
+        showLoadingState(true, 'trends-grid');
+        
+        try {
+            const trends = await getPopularMovies(1, 12);
+            if (trends.docs && trends.docs.length > 0) {
+                const transformedTrends = trends.docs.map(transformMovieData).filter(movie => movie !== null);
+                loadMoviesToGrid(transformedTrends, 'trends-grid');
+            } else {
+                throw new Error('No data from API');
+            }
+        } catch (error) {
+            console.error('Error loading trends:', error);
+        }
+        
+        showLoadingState(false, 'trends-grid');
+    }
+
+    // ОСНОВНОЙ ПОИСК
+    async function handleSearch(searchTerm) {
+        if (searchTerm.length < 2) {
+            initializeAllMoviesPage();
+            return;
+        }
+
+        showLoadingState(true, 'all-movies-grid');
+        console.log('🔄 Searching for:', searchTerm);
+
+        try {
+            const searchResults = await searchMoviesFromAPI(searchTerm);
+            console.log('📊 Found:', searchResults.docs?.length || 0);
+            
+            if (searchResults.docs && searchResults.docs.length > 0) {
+                const transformedMovies = searchResults.docs.map(transformMovieData).filter(movie => movie !== null);
+                loadMoviesToGrid(transformedMovies, 'all-movies-grid');
+                showNotification(`Найдено ${transformedMovies.length} фильмов`, 'info');
+            } else {
+                const grid = document.getElementById('all-movies-grid');
+                grid.innerHTML = '<div style="text-align: center; padding: 40px; color: #666; grid-column: 1 / -1;">Ничего не найдено</div>';
+            }
+        } catch (error) {
+            console.error('❌ Search error:', error);
+            showNotification('Ошибка поиска', 'warning');
+        }
+        
+        switchPage('all-movies');
+        showLoadingState(false, 'all-movies-grid');
+    }
+
+    // ОБРАБОТЧИК ПОИСКА
+    let searchTimeout;
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.trim();
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => handleSearch(searchTerm), 500);
+    });
+
+    // ОСТАВШИЕСЯ ФУНКЦИИ...
+    function switchPage(pageId) {
+        navigationHistory.push(pageId);
+        if (navigationHistory.length > 10) navigationHistory = navigationHistory.slice(-10);
+        
+        document.querySelectorAll('.page-content').forEach(page => page.classList.remove('active'));
+        const activePage = document.getElementById(pageId + '-page');
+        if (activePage) activePage.classList.add('active');
+        
+        document.querySelectorAll('.nav-item, .collection-item').forEach(item => item.classList.remove('active'));
+        const activeMenuItem = document.querySelector(`[data-page="${pageId}"]`);
+        if (activeMenuItem) activeMenuItem.classList.add('active');
+
+        if (pageId === 'home') initializeHomePage();
+        else if (pageId === 'all-movies') initializeAllMoviesPage();
+        else if (pageId === 'trends') initializeTrendsPage();
+        else if (['watched', 'watch-later', 'favorites', 'persons'].includes(pageId)) {
+            // Для коллекций пока используем локальные данные
+            const movieIds = userCollections[pageId];
+            const movies = []; // Можно добавить fallback
+            loadMoviesToGrid(movies, `${pageId}-grid`);
+        }
+    }
+
+    // ОСТАЛЬНЫЕ ФУНКЦИИ БЕЗ ИЗМЕНЕНИЙ...
+    function goBack() {
+        if (navigationHistory.length > 1) {
+            navigationHistory.pop();
+            switchPage(navigationHistory[navigationHistory.length - 1]);
+        } else switchPage('home');
+    }
+
+    function openActionModal(movieId, movieTitle, movieEn) {
+        currentMovieId = movieId;
+        document.getElementById('modalMovieTitle').textContent = movieTitle;
+        document.getElementById('modalMovieSubtitle').textContent = `${movieEn} (${new Date().getFullYear()})`; // Временное решение
+        document.getElementById('actionModal').classList.add('active');
+        
+        const currentRating = getMovieRating(movieId);
+        document.querySelectorAll('.star').forEach((star, index) => {
+            star.classList.toggle('active', index < (currentRating || 0));
+        });
+        
+        updateRatingDisplay();
+        updateCollectionCounts();
+        updateActionButtons();
+    }
+
+    function closeActionModal() {
+        document.getElementById('actionModal').classList.remove('active');
+        currentMovieId = null;
+    }
+
+    function updateCollectionCounts() {
+        Object.keys(userCollections).forEach(collection => {
+            const count = userCollections[collection].length;
+            document.getElementById(collection + '-count').textContent = count;
+            document.getElementById('modal-' + collection + '-count').textContent = count;
+        });
+    }
+
+    function updateActionButtons() {
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            const action = btn.getAttribute('data-action');
+            const isInCollection = userCollections[action].includes(currentMovieId);
+            btn.classList.toggle('active', isInCollection);
+            btn.querySelector('.btn-text').textContent = `${isInCollection ? 'Удалить из' : 'Добавить в'} "${getCollectionName(action)}"`;
+        });
+    }
+
+    function addToCollection(collectionType) {
+        if (currentMovieId) {
+            const isInCollection = userCollections[collectionType].includes(currentMovieId);
+            if (!isInCollection) {
+                userCollections[collectionType].push(currentMovieId);
+                if (collectionType === 'favorites') userCollections.watched.push(currentMovieId);
+            } else {
+                userCollections[collectionType] = userCollections[collectionType].filter(id => id !== currentMovieId);
+            }
+            updateCollectionCounts();
+            updateActionButtons();
+        }
+    }
+
+    function getCollectionName(collectionType) {
+        const names = {
+            'watched': 'Просмотрено', 'watch-later': 'Смотреть позже', 
+            'favorites': 'Любимое', 'persons': 'Персоны'
+        };
+        return names[collectionType];
+    }
+
+    function updateRatingDisplay() {
+        const currentRating = getMovieRating(currentMovieId);
+        document.getElementById('currentRating').textContent = 
+            currentRating ? `Текущая оценка: ${currentRating}/10` : 'Еще не оценен';
+    }
+
+    function rateMovie(rating) {
+        if (currentMovieId) {
+            userRatings[currentMovieId] = rating;
+            updateRatingDisplay();
+        }
+    }
+
+    function clearRating() {
+        if (currentMovieId && userRatings[currentMovieId]) {
+            delete userRatings[currentMovieId];
+            updateRatingDisplay();
+            document.querySelectorAll('.star').forEach(star => star.classList.remove('active'));
+        }
+    }
+
+    // ИНИЦИАЛИЗАЦИЯ
+    document.addEventListener('DOMContentLoaded', function() {
+        showNotification('Подключаемся к Кинопоиску...', 'info');
+        initializeHomePage();
+
+        // Обработчики событий...
+        const menuItems = document.querySelectorAll('.nav-item, .collection-item');
+        menuItems.forEach(item => item.addEventListener('click', function() {
+            switchPage(this.getAttribute('data-page'));
+        }));
+
+        document.getElementById('closeModal').addEventListener('click', closeActionModal);
+        document.getElementById('actionModal').addEventListener('click', function(e) {
+            if (e.target === this) closeActionModal();
+        });
+
+        document.querySelectorAll('.action-btn[data-action]').forEach(btn => btn.addEventListener('click', function() {
+            addToCollection(this.getAttribute('data-action'));
+        }));
+
+        document.querySelectorAll('.star').forEach(star => star.addEventListener('click', function() {
+            const rating = parseInt(this.getAttribute('data-rating'));
+            document.querySelectorAll('.star').forEach((s, index) => s.classList.toggle('active', index < rating));
+            rateMovie(rating);
+        }));
+
+        document.getElementById('clearRating').addEventListener('click', clearRating);
+    });
+</script>
+
+</body>
+</html>
